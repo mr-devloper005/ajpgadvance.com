@@ -26,7 +26,7 @@ export function getEditablePostImage(post?: SitePost | null) {
   const images = Array.isArray(content.images) ? content.images : []
   const contentImage = images.find((url): url is string => typeof url === 'string' && Boolean(url))
   const logo = typeof content.logo === 'string' ? content.logo : ''
-  return mediaUrl || contentImage || logo || '/placeholder.svg?height=900&width=1400'
+  return mediaUrl || contentImage || logo || 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85'
 }
 
 // Reduce any content payload — rich HTML, entity-encoded HTML, or already-plain text — to
@@ -59,7 +59,9 @@ export function getEditableExcerpt(post?: SitePost | null, limit = 150) {
     (typeof content.excerpt === 'string' && content.excerpt) ||
     ''
   const clean = toPlainText(raw)
-  return clean.length > limit ? `${clean.slice(0, limit).trim()}...` : clean
+  const fallback = 'Explore this newly published feature and discover more from across the community.'
+  const safe = clean || fallback
+  return safe.length > limit ? `${safe.slice(0, limit).trim()}...` : safe
 }
 
 export function getEditableCategory(post?: SitePost | null) {

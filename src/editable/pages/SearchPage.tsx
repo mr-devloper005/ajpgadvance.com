@@ -28,7 +28,7 @@ const getImage = (post: SitePost) => {
   const content = getContent(post)
   const media = Array.isArray(post.media) ? post.media.find((item) => typeof item?.url === 'string')?.url : ''
   const images = Array.isArray(content.images) ? content.images.find((item) => typeof item === 'string') as string | undefined : ''
-  return media || compactRaw(content.featuredImage) || compactRaw(content.image) || compactRaw(content.thumbnail) || images || ''
+  return media || compactRaw(content.featuredImage) || compactRaw(content.image) || compactRaw(content.thumbnail) || images || '/placeholder.svg?height=900&width=1400'
 }
 const compactRaw = (value: unknown) => typeof value === 'string' ? value.trim() : ''
 const summaryOf = (post: SitePost) => {
@@ -42,7 +42,7 @@ const summaryOf = (post: SitePost) => {
     compactRaw(content.excerpt) ||
     compactRaw(content.body) ||
     '',
-  )
+  ) || 'Explore this community contribution and discover more useful business information.'
 }
 
 const matches = (post: SitePost, query: string, category: string, task: string) => {

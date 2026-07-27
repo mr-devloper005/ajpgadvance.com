@@ -50,7 +50,8 @@ const getImages = (post: SitePost) => {
   // De-duplicate: the API ships the same asset in several of these fields, so a
   // plain concat renders one picture as a gallery of identical copies (and, on
   // profiles, the logo repeated down the page).
-  return dedupeUrls([...media, ...images, ...singleImages]).slice(0, 12)
+  const resolved = dedupeUrls([...media, ...images, ...singleImages]).slice(0, 12)
+  return resolved.length ? resolved : ['https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85']
 }
 
 const getBody = (post: SitePost) => {
@@ -126,14 +127,18 @@ const mapSrcFor = (post: SitePost) => {
 export function TaskDetailView({ task, post, related, comments = [] }: { task: TaskKey; post: SitePost; related: SitePost[]; comments?: Array<{ id: string; name: string; comment: string; createdAt: string }> }) {
   return (
     <EditableSiteShell>
-      <main style={taskThemeStyle(task)} className="min-h-screen bg-[var(--tk-bg)] text-[var(--tk-text)]">
-        {task === 'listing' ? <ListingDetail post={post} related={related} /> : null}
-        {task === 'classified' ? <ClassifiedDetail post={post} related={related} /> : null}
-        {task === 'image' ? <ImageDetail post={post} related={related} /> : null}
-        {task === 'sbm' ? <BookmarkDetail post={post} related={related} /> : null}
-        {task === 'pdf' ? <PdfDetail post={post} related={related} /> : null}
-        {task === 'profile' ? <ProfileDetail post={post} related={related} /> : null}
-        {task === 'article' ? <ArticleDetail post={post} related={related} comments={comments} /> : null}
+      <main style={taskThemeStyle(task)} className="reference-task-detail relative min-h-screen overflow-hidden bg-[var(--tk-bg)] text-[var(--tk-text)]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[linear-gradient(118deg,rgba(113,41,174,.14),rgba(86,64,199,.1)_50%,rgba(59,140,240,.14))]" />
+        <div className="pointer-events-none absolute right-[-10rem] top-[-12rem] h-[36rem] w-[36rem] rounded-full bg-[#7e60df]/10 blur-3xl" />
+        <div className="relative">
+          {task === 'listing' ? <ListingDetail post={post} related={related} /> : null}
+          {task === 'classified' ? <ClassifiedDetail post={post} related={related} /> : null}
+          {task === 'image' ? <ImageDetail post={post} related={related} /> : null}
+          {task === 'sbm' ? <BookmarkDetail post={post} related={related} /> : null}
+          {task === 'pdf' ? <PdfDetail post={post} related={related} /> : null}
+          {task === 'profile' ? <ProfileDetail post={post} related={related} /> : null}
+          {task === 'article' ? <ArticleDetail post={post} related={related} comments={comments} /> : null}
+        </div>
       </main>
     </EditableSiteShell>
   )
@@ -204,7 +209,7 @@ function ArticleDetail({ post, related, comments }: { post: SitePost; related: S
   const images = getImages(post)
   return (
     <>
-      <article className="mx-auto max-w-4xl px-6 py-14 sm:py-20">
+      <article className="mx-auto my-10 max-w-4xl rounded-xl border border-[var(--tk-line)] bg-white px-6 py-10 shadow-[0_28px_75px_rgba(47,50,119,.12)] sm:my-16 sm:px-12 sm:py-14">
         <BackLink task="article" />
         <p className="mt-10 text-xs font-medium uppercase tracking-[0.28em] text-[var(--tk-accent)]">{categoryOf(post, 'Article')}</p>
         <h1 className="editable-display mt-5 text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[3.4rem]">{post.title}</h1>
@@ -233,7 +238,7 @@ function ListingDetail({ post, related }: { post: SitePost; related: SitePost[] 
     <section className="mx-auto max-w-[var(--editable-container)] px-6 py-14 sm:py-20 lg:px-8">
       <BackLink task="listing" />
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <article className="min-w-0">
+        <article className="min-w-0 rounded-xl border border-[var(--tk-line)] bg-white p-6 shadow-[0_24px_65px_rgba(47,50,119,.1)] sm:p-9">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-raised)]">
               {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : <Building2 className="h-12 w-12 text-[var(--tk-muted)]" />}
@@ -584,4 +589,3 @@ function RelatedCard({ task, post, grid = false }: { task: TaskKey; post: SitePo
     </Link>
   )
 }
-
